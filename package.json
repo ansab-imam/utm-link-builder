@@ -1,0 +1,15 @@
+{
+  "name": "utm-link-builder",
+  "version": "1.0.0",
+  "description": "Build clean, consistently named UTM campaign links one at a time or in bulk from a CSV.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ansab-imam/utm-link-builder.git"
+  },
+  "author": "ansab-imam",
+  "license": "MIT"
+}

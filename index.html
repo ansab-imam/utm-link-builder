@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTM Link Builder</title>
+  <meta name="description" content="Build clean, consistently named UTM campaign links one at a time or in bulk from a CSV.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>UTM Link Builder</h1>
+    <p>Tag your campaign links the same way every time, so analytics doesn't split "Facebook", "facebook" and "fb" into three sources. Everything runs in your browser.</p>
+  </header>
+
+  <main class="layout">
+    <form id="utm-form" class="panel" novalidate>
+      <section aria-labelledby="link-heading">
+        <h2 id="link-heading">Link</h2>
+        <div class="grid">
+          <label class="field full"><span>Website URL</span><input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com/pricing"><small>Existing query strings and #anchors are kept</small></label>
+          <label class="field"><span>Source</span><input id="source" type="text" list="source-list" autocomplete="off" placeholder="linkedin"><small>Where the click comes from</small></label>
+          <label class="field"><span>Medium</span><input id="medium" type="text" list="medium-list" autocomplete="off" placeholder="paid-social"><small>The type of traffic</small></label>
+          <label class="field full"><span>Campaign</span><input id="campaign" type="text" autocomplete="off" placeholder="spring-sale"><small>The promotion or offer</small></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="optional-heading">
+        <h2 id="optional-heading">Extra detail <span class="optional">optional</span></h2>
+        <div class="grid">
+          <label class="field"><span>Content</span><input id="content" type="text" autocomplete="off" placeholder="carousel-a"><small>Which ad, button or link was clicked</small></label>
+          <label class="field"><span>Term</span><input id="term" type="text" autocomplete="off" placeholder="crm software"><small>Paid search keyword</small></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="format-heading">
+        <h2 id="format-heading">Formatting</h2>
+        <div class="grid">
+          <label class="field"><span>Replace spaces with</span>
+            <select id="separator">
+              <option value="-">Hyphen (spring-sale)</option>
+              <option value="_">Underscore (spring_sale)</option>
+            </select>
+          </label>
+          <label class="check"><input id="lowercase" type="checkbox"> Make everything lowercase</label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="reset">Reset</button>
+      </div>
+
+      <datalist id="source-list">
+        <option value="google"><option value="facebook"><option value="instagram"><option value="linkedin">
+        <option value="youtube"><option value="tiktok"><option value="newsletter"><option value="twitter">
+      </datalist>
+      <datalist id="medium-list">
+        <option value="cpc"><option value="paid-social"><option value="social"><option value="email">
+        <option value="referral"><option value="display"><option value="affiliate"><option value="qr">
+      </datalist>
+    </form>
+
+    <aside class="panel results" aria-live="polite">
+      <p id="error" class="error" hidden></p>
+      <div id="output">
+        <section>
+          <h2>Your tagged link</h2>
+          <p id="link" class="link-box">–</p>
+          <button type="button" class="btn" id="copy">Copy link</button>
+          <p id="copy-status" class="muted" role="status"></p>
+          <ul id="warnings" class="warnings" hidden></ul>
+        </section>
+        <section>
+          <h3>Tags on this link</h3>
+          <table class="breakdown">
+            <tbody>
+              <tr><th scope="row">utm_source</th><td id="v-source">–</td></tr>
+              <tr><th scope="row">utm_medium</th><td id="v-medium">–</td></tr>
+              <tr><th scope="row">utm_campaign</th><td id="v-campaign">–</td></tr>
+              <tr><th scope="row">utm_content</th><td id="v-content">–</td></tr>
+              <tr><th scope="row">utm_term</th><td id="v-term">–</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </aside>
+
+    <section class="panel bulk" aria-labelledby="bulk-heading">
+      <h2 id="bulk-heading">Bulk links from CSV</h2>
+      <p class="muted">Paste rows with a header. Use any of <code>url, source, medium, campaign, content, term</code>. Blank cells and missing columns use the values in the form above.</p>
+      <label class="field"><span>CSV</span>
+        <textarea id="bulk-input" rows="6" spellcheck="false"></textarea>
+      </label>
+      <div class="bulk-actions">
+        <button type="button" class="btn" id="bulk-build">Build links</button>
+        <button type="button" class="btn btn-ghost" id="bulk-copy" disabled>Copy all links</button>
+        <button type="button" class="btn btn-ghost" id="bulk-download" disabled>Download CSV</button>
+      </div>
+      <p id="bulk-status" class="muted" role="status"></p>
+      <div class="table-wrap">
+        <table id="bulk-table" class="bulk-table" hidden>
+          <thead><tr><th scope="col">Row</th><th scope="col">Source</th><th scope="col">Medium</th><th scope="col">Content</th><th scope="col">Tagged link</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="utm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
