@@ -81,7 +81,8 @@
   }
 
   // Minimal RFC 4180 CSV parser: commas, quoted fields, "" escapes, CRLF or LF.
-  function parseCsv(text) {
+  // Returns every record, blank ones included, so record numbers match the sheet.
+  function parseCsvRecords(text) {
     const rows = [];
     let row = [];
     let field = '';
@@ -101,7 +102,14 @@
       } else field += c;
     }
     if (field !== '' || row.length) { row.push(field); rows.push(row); }
-    return rows.filter((r) => r.some((f) => f.trim() !== ''));
+    return rows;
+  }
+
+  const isBlankRow = (r) => r.every((f) => f.trim() === '');
+
+  // Same as parseCsvRecords, without blank rows.
+  function parseCsv(text) {
+    return parseCsvRecords(text).filter((r) => !isBlankRow(r));
   }
 
   function csvField(value) {
@@ -117,22 +125,26 @@
   // term, content (a "utm_" prefix is fine). Blank cells, or missing columns, fall back
   // to `defaults`, so a sheet with just "source,medium" reuses the single-link form.
   function buildBulk(csvText, defaults = {}, options = {}) {
-    const table = parseCsv(csvText);
+    // Keep each row's position in the pasted text so errors point at the right row,
+    // even when blank lines sit between rows.
+    const table = parseCsvRecords(csvText)
+      .map((cells, i) => ({ cells, line: i + 1 }))
+      .filter((r) => !isBlankRow(r.cells));
     if (!table.length) return { rows: [], ok: 0, failed: 0 };
-    const header = table[0].map((h) => h.trim().toLowerCase().replace(/^utm_/, ''));
+    const header = table[0].cells.map((h) => h.trim().toLowerCase().replace(/^utm_/, ''));
     const columns = header.map((h) => (h === 'url' || PARAMS.includes(h) ? h : null));
     if (!columns.some(Boolean)) {
       throw new RangeError('The first row must be a header, for example: url,source,medium,campaign,content');
     }
 
-    const rows = table.slice(1).map((cells, i) => {
+    const rows = table.slice(1).map(({ cells, line }) => {
       const input = { ...defaults };
       columns.forEach((key, c) => { if (key && !isBlank(cells[c])) input[key] = cells[c].trim(); });
       try {
         const r = buildUtmUrl(input, options);
-        return { line: i + 2, input, values: r.values, url: r.url, warnings: r.warnings, error: '' };
+        return { line, input, values: r.values, url: r.url, warnings: r.warnings, error: '' };
       } catch (err) {
-        return { line: i + 2, input, values: input, url: '', warnings: [], error: err.message };
+        return { line, input, values: input, url: '', warnings: [], error: err.message };
       }
     });
     const ok = rows.filter((r) => r.url).length;

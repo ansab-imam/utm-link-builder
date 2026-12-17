@@ -82,3 +82,11 @@ test('bulk results export as CSV with cleaned values', () => {
   assert.equal(csv[0], 'url,utm_source,utm_medium,utm_campaign,utm_term,utm_content,tagged_url,error');
   assert.equal(csv[1], 'example.com,google,cpc,spring-sale,,,https://example.com/?utm_source=google&utm_medium=cpc&utm_campaign=spring-sale,');
 });
+
+test('bulk: row numbers stay correct when blank lines sit between rows', () => {
+  const csv = '\nsource,medium\nfacebook,cpc\n\n\nlinkedin,\r\n  ,  \nx,"\nemail"\ngoogle,';
+  const out = buildBulk(csv, { url: 'example.com', campaign: 'c' });
+  assert.deepEqual(out.rows.map((r) => [r.line, r.error]), [
+    [3, ''], [6, 'Medium is required'], [8, ''], [9, 'Medium is required'],
+  ]);
+});
